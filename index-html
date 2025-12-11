@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GE Shipping: Complete Investment Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --dark-bg: #0a0e17;
+            --dark-card: #121828;
+            --darker-card: #0d121f;
+            --navy-blue: #13294b;
+            --deep-ocean: #1a365d;
+            --electric-blue: #1e88e5;
+            --cyber-teal: #00e5ff;
+            --neon-green: #00ff9d;
+            --sunset-orange: #ff6b35;
+            --warning-yellow: #ffd166;
+            --profit-green: #4ecdc4;
+            --risk-red: #ff6b6b;
+            --light-text: #e0e0e0;
+            --medium-text: #a0aec0;
+            --border-dark: #2d3748;
+            --border-light: #4a5568;
+            --seafoam: #80cbc4;
+            --sandy: #ffd54f;
+            --horizon: #1565c0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f1525 100%);
+            color: var(--light-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(to right, var(--navy-blue), var(--deep-ocean));
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(30, 136, 229, 0.2);
+        }
+        
+        .header:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--cyber-teal), var(--neon-green), var(--electric-blue));
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .company-title h1 {
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, white, var(--cyber-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        
+        .company-title p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            color: var(--seafoam);
+            margin-bottom: 5px;
+        }
+        
+        .stock-overview {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stock-overview div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        /* Current Price Display - UPDATED WITH DATE */
+        .current-price-display {
+            background: linear-gradient(135deg, var(--navy-blue), var(--deep-ocean));
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            border: 2px solid rgba(30, 136, 229, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .current-price-display:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 40%, rgba(0, 229, 255, 0.1) 50%, transparent 60%);
+        }
+        
+        .current-price-display .label {
+            font-size: 1.2rem;
+            color: var(--medium-text);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .current-price-display .price {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.7);
+            letter-spacing: 1px;
+        }
+        
+        .current-price-display .price-date {
+            font-size: 1rem;
+            margin-top: 10px;
+            color: var(--warning-yellow);
+            font-weight: 600;
+        }
+        
+        .current-price-display .price-change {
+            font-size: 1.1rem;
+            margin-top: 5px;
+            color: var(--profit-green);
+            font-weight: 600;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: linear-gradient(145deg, var(--dark-card), var(--darker-card));
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            border: 1px solid var(--border-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 229, 255, 0.15);
+            border-color: rgba(0, 229, 255, 0.3);
+        }
+        
+        .card:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--electric-blue), var(--cyber-teal));
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-dark);
+        }
+        
+        .card-header i {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: var(--electric-blue);
+        }
+        
+        .card-header h2 {
+            font-size: 1.6rem;
+            color: white;
+            font-weight: 700;
+        }
+        
+        /* Metrics Grid */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .metric {
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-dark);
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .metric:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--electric-blue);
+            transform: translateY(-5px);
+        }
+        
+        .metric h3 {
+            font-size: 0.9rem;
+            color: var(--medium-text);
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .metric-change {
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .positive {
+            background: rgba(78, 205, 196, 0.15);
+            color: var(--profit-green);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+        }
+        
+        .negative {
+            background: rgba(255, 107, 107, 0.15);
+            color: var(--risk-red);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .neutral {
+            background: rgba(255, 209, 102, 0.15);
+            color: var(--warning-yellow);
+            border: 1px solid rgba(255, 209, 102, 0.3);
+        }
+        
+        /* NAV Comparison */
+        .nav-comparison {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding: 25px;
+            background: linear-gradient(to right, rgba(30, 41, 59, 0.8), rgba(26, 54, 93, 0.8));
+            border-radius: 15px;
+            border: 1px solid var(--border-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-comparison:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 229, 255, 0.05) 50%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .nav-value {
+            text-align: center;
+            z-index: 1;
+            flex: 1;
+        }
+        
+        .nav-value .label {
+            font-size: 1.1rem;
+            color: var(--medium-text);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .nav-value .value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+        }
+        
+        /* Discount Badge */
+        .discount-badge {
+            background: linear-gradient(135deg, var(--sunset-orange), #ff8a50);
+            color: white;
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.6rem;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+            transform: rotate(-2deg);
+            z-index: 2;
+            margin: 0 20px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+            min-width: 200px;
+        }
+        
+        /* Cycle Indicator */
+        .cycle-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            position: relative;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid var(--border-dark);
+        }
+        
+        .cycle-stage {
+            text-align: center;
+            flex: 1;
+            padding: 18px 10px;
+            border-radius: 12px;
+            background: rgba(40, 50, 70, 0.7);
+            margin: 0 8px;
+            transition: all 0.4s;
+            cursor: pointer;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cycle-stage:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .cycle-stage.active {
+            background: linear-gradient(135deg, var(--electric-blue), var(--cyber-teal));
+            color: white;
+            transform: scale(1.08);
+            box-shadow: 0 10px 25px rgba(30, 136, 229, 0.4);
+            border-color: rgba(0, 229, 255, 0.5);
+            z-index: 1;
+        }
+        
+        .cycle-stage h4 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cycle-stage p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Insight Box */
+        .insight-box {
+            background: linear-gradient(to right, rgba(30, 41, 59, 0.8), rgba(26, 54, 93, 0.8));
+            border-left: 6px solid var(--cyber-teal);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 229, 255, 0.1);
+            border: 1px solid var(--border-dark);
+        }
+        
+        .insight-box h3 {
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+        }
+        
+        .insight-box h3 i {
+            margin-right: 15px;
+            color: var(--cyber-teal);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            height: 350px;
+            margin-top: 30px;
+            position: relative;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border-dark);
+        }
+        
+        /* Data Tables */
+        .data-section {
+            margin: 40px 0;
+        }
+        
+        .data-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-dark);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        
+        .data-table th {
+            background: linear-gradient(to right, var(--navy-blue), var(--deep-ocean));
+            color: white;
+            padding: 16px 12px;
+            text-align: center;
+            font-weight: 600;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .data-table th:last-child {
+            border-right: none;
+        }
+        
+        .data-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-dark);
+            text-align: center;
+            background-color: var(--dark-card);
+            color: var(--light-text);
+        }
+        
+        .data-table tr:nth-child(even) td {
+            background-color: rgba(30, 41, 59, 0.7);
+        }
+        
+        .data-table tr:hover td {
+            background-color: rgba(30, 136, 229, 0.1);
+        }
+        
+        .data-table .highlight {
+            background-color: rgba(78, 205, 196, 0.2) !important;
+            font-weight: 600;
+            color: var(--profit-green);
+        }
+        
+        .data-table .warning {
+            background-color: rgba(255, 209, 102, 0.2) !important;
+            color: var(--warning-yellow);
+        }
+        
+        .data-table .negative {
+            background-color: rgba(255, 107, 107, 0.2) !important;
+            color: var(--risk-red);
+        }
+        
+        .table-caption {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .table-caption i {
+            margin-right: 10px;
+            color: var(--electric-blue);
+        }
+        
+        /* Flag Section */
+        .flag-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .flag-container {
+            flex: 1;
+            min-width: 350px;
+        }
+        
+        .green-flag {
+            border-top-color: var(--profit-green);
+        }
+        
+        .red-flag {
+            border-top-color: var(--sunset-orange);
+        }
+        
+        .flag-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--border-dark);
+        }
+        
+        .flag-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .flag-icon {
+            min-width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        
+        .green-flag .flag-icon {
+            background: linear-gradient(135deg, var(--profit-green), #26a69a);
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .red-flag .flag-icon {
+            background: linear-gradient(135deg, var(--sunset-orange), #ff8a65);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .flag-content h4 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: white;
+        }
+        
+        .flag-content p {
+            font-size: 1rem;
+            color: var(--medium-text);
+            line-height: 1.5;
+        }
+        
+        /* Fleet Grid */
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .fleet-card {
+            background: linear-gradient(145deg, var(--dark-card), var(--darker-card));
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border-top: 4px solid var(--cyber-teal);
+            border: 1px solid var(--border-dark);
+        }
+        
+        .fleet-card h4 {
+            color: var(--electric-blue);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .fleet-card p {
+            margin-bottom: 8px;
+            color: var(--light-text);
+        }
+        
+        .fleet-card strong {
+            color: var(--seafoam);
+        }
+        
+        /* Investment Thesis */
+        .thesis-container {
+            background: linear-gradient(145deg, var(--dark-card), var(--darker-card));
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 40px;
+            border: 1px solid var(--border-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .thesis-container:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--profit-green), var(--cyber-teal));
+        }
+        
+        .thesis-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .thesis-header h2 {
+            color: white;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, white, var(--cyber-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .thesis-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        .thesis-point {
+            padding: 25px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.7);
+            border-left: 5px solid var(--electric-blue);
+            transition: all 0.3s;
+            height: 100%;
+            border: 1px solid var(--border-dark);
+        }
+        
+        .thesis-point:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(30, 136, 229, 0.15);
+        }
+        
+        .thesis-point h3 {
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        
+        .thesis-point h3 i {
+            margin-right: 12px;
+            color: var(--electric-blue);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 40px;
+            color: var(--medium-text);
+            border-top: 1px solid var(--border-dark);
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 15px;
+        }
+        
+        .disclaimer {
+            font-size: 0.85rem;
+            margin-top: 25px;
+            color: var(--medium-text);
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-comparison {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .discount-badge {
+                margin: 20px 0;
+                order: 2;
+            }
+            
+            .cycle-indicator {
+                flex-wrap: wrap;
+            }
+            
+            .cycle-stage {
+                flex-basis: calc(50% - 16px);
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stock-overview {
+                margin-top: 20px;
+                width: 100%;
+            }
+            
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .current-price-display .price {
+                font-size: 2.8rem;
+            }
+            
+            .flag-container {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="company-title">
+                    <h1><i class="fas fa-ship"></i> GE SHIPPING</h1>
+                    <p>The Great Eastern Shipping Company Limited</p>
+                    <p>BSE: 500620 | NSE: GESHIP | CIN: L35110MH1948PLC006472</p>
+                    <p>Ocean House, 134/A, Dr. Annie Besant Road, Worli, Mumbai - 400 018</p>
+                </div>
+                <div class="stock-overview">
+                    <div>
+                        <span>Industry:</span>
+                        <span>Shipping & Logistics</span>
+                    </div>
+                    <div>
+                        <span>Market Cap:</span>
+                        <span>₹15,503 Cr</span>
+                    </div>
+                    <div>
+                        <span>Revenue (H1 FY26):</span>
+                        <span>₹1,866 Cr</span>
+                    </div>
+                    <div>
+                        <span>P/E Ratio:</span>
+                        <span>8.69</span>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 15px; color: var(--cyber-teal); font-size: 1.3rem;">
+                <i class="fas fa-anchor"></i> Financial Fortress in Cyclical Seas • Q2 FY26 Investor Dashboard
+            </div>
+        </header>
+        
+        <!-- Current Price Display - WITH DATE -->
+        <div class="current-price-display">
+            <div class="label">CURRENT MARKET PRICE (CMP)</div>
+            <div class="price">₹1,085.90</div>
+            <div class="price-date">As on December 11, 2025</div>
+            <div class="price-change">Trading at 28% discount to NAV | 15th consecutive quarterly dividend</div>
+        </div>
+        
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Financial Fortress Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>Financial Fortress</h2>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric">
+                        <h3>Net Debt/Equity</h3>
+                        <div class="metric-value negative">-0.43</div>
+                        <div class="metric-change positive">Net Cash Position</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Gross Debt/Equity</h3>
+                        <div class="metric-value">0.11</div>
+                        <div class="metric-change positive">Industry Low</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Consolidated NAV/Share</h3>
+                        <div class="metric-value">₹1,484</div>
+                        <div class="metric-change">+3.4% YoY</div>
+                    </div>
+                    <div class="metric">
+                        <h3>ROE (Annualized)</h3>
+                        <div class="metric-value">14%</div>
+                        <div class="metric-change neutral">Peak: 22% in FY25</div>
+                    </div>
+                </div>
+                
+                <div class="nav-comparison">
+                    <div class="nav-value">
+                        <div class="label">Consolidated NAV</div>
+                        <div class="value">₹1,484</div>
+                    </div>
+                    <div class="discount-badge">
+                        28% DISCOUNT
+                    </div>
+                    <div class="nav-value">
+                        <div class="label">Current Price</div>
+                        <div class="value">₹1,086</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="debtChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Valuation & Cycle Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Valuation & Cycle Analysis</h2>
+                </div>
+                <div class="metric-grid">
+                    <div class="metric">
+                        <h3>P/E Ratio</h3>
+                        <div class="metric-value">8.69</div>
+                        <div class="metric-change positive">Below Industry Avg</div>
+                    </div>
+                    <div class="metric">
+                        <h3>PEG Ratio</h3>
+                        <div class="metric-value">0.18</div>
+                        <div class="metric-change positive">Highly Attractive</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Price/NAV</h3>
+                        <div class="metric-value">0.73</div>
+                        <div class="metric-change positive">Significant Discount</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Dividend Yield</h3>
+                        <div class="metric-value">2.7%</div>
+                        <div class="metric-change positive">15th Consecutive Quarter</div>
+                    </div>
+                </div>
+                
+                <!-- Shipping Cycle Position -->
+                <div class="cycle-indicator">
+                    <div class="cycle-stage">
+                        <h4>TROUGH</h4>
+                        <p>2016-2020</p>
+                    </div>
+                    <div class="cycle-stage">
+                        <h4>RECOVERY</h4>
+                        <p>2021-2022</p>
+                    </div>
+                    <div class="cycle-stage active">
+                        <h4>PEAK → DOWNTURN</h4>
+                        <p>2023-2025</p>
+                    </div>
+                    <div class="cycle-stage">
+                        <h4>NEXT TROUGH</h4>
+                        <p>2026-2027?</p>
+                    </div>
+                </div>
+                
+                <div class="insight-box">
+                    <h3><i class="fas fa-binoculars"></i> Cycle Insight</h3>
+                    <p>Industry is transitioning from <strong>peak to early downturn</strong>. Most peers show negative sales growth (-12% to -189%). GE's fortress balance sheet positions it as a <strong>defensive powerhouse</strong> to weather the downturn and emerge stronger as a consolidator.</p>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="valuationChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financial Performance Table -->
+        <div class="data-section">
+            <div class="table-caption">
+                <i class="fas fa-file-invoice-dollar"></i> Q2 FY26 Financial Performance (₹ Crores)
+            </div>
+            <div class="data-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Q2 FY26</th>
+                            <th>Q2 FY25</th>
+                            <th>Change %</th>
+                            <th>H1 FY26</th>
+                            <th>H1 FY25</th>
+                            <th>Change %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Revenue*</strong></td>
+                            <td>950</td>
+                            <td>1,253</td>
+                            <td class="negative">-24.2%</td>
+                            <td>1,866</td>
+                            <td>2,719</td>
+                            <td class="negative">-31.4%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>EBITDA*</strong></td>
+                            <td>660</td>
+                            <td>770</td>
+                            <td class="negative">-14.3%</td>
+                            <td>1,233</td>
+                            <td>1,646</td>
+                            <td class="negative">-25.1%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Net Profit</strong></td>
+                            <td class="highlight">460</td>
+                            <td>565</td>
+                            <td class="negative">-18.6%</td>
+                            <td class="highlight">848</td>
+                            <td>1,086</td>
+                            <td class="negative">-21.9%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Equity</strong></td>
+                            <td>12,660</td>
+                            <td>11,287</td>
+                            <td class="positive">+12.2%</td>
+                            <td>12,660</td>
+                            <td>11,287</td>
+                            <td class="positive">+12.2%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gross Debt</strong></td>
+                            <td>1,249</td>
+                            <td>2,049</td>
+                            <td class="positive">-39.0%</td>
+                            <td>1,249</td>
+                            <td>2,049</td>
+                            <td class="positive">-39.0%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Net Debt</strong></td>
+                            <td class="highlight">(5,290)</td>
+                            <td>(3,787)</td>
+                            <td class="negative">-39.7%</td>
+                            <td class="highlight">(5,290)</td>
+                            <td>(3,787)</td>
+                            <td class="negative">-39.7%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Fleet Profile -->
+        <div class="data-section">
+            <div class="table-caption">
+                <i class="fas fa-ship"></i> Fleet Profile (as of 7-Nov-2025)
+            </div>
+            <div class="fleet-grid">
+                <div class="fleet-card">
+                    <h4>Crude Carriers</h4>
+                    <p><strong>Count:</strong> 6 vessels</p>
+                    <p><strong>DWT:</strong> 849,329</p>
+                    <p><strong>Avg Age:</strong> 15.85 years</p>
+                    <p><strong>Revenue Coverage (Q3):</strong> 57%</p>
+                </div>
+                <div class="fleet-card">
+                    <h4>Product Carriers</h4>
+                    <p><strong>Count:</strong> 17 vessels</p>
+                    <p><strong>DWT:</strong> 1,047,743</p>
+                    <p><strong>Avg Age:</strong> 16.46 years</p>
+                    <p><strong>Revenue Coverage (Q3):</strong> 58%</p>
+                </div>
+                <div class="fleet-card">
+                    <h4>Gas Carriers</h4>
+                    <p><strong>Count:</strong> 4 vessels</p>
+                    <p><strong>DWT:</strong> 185,363</p>
+                    <p><strong>Avg Age:</strong> 20.01 years</p>
+                    <p><strong>Revenue Coverage (Q3):</strong> 100%</p>
+                </div>
+                <div class="fleet-card">
+                    <h4>Dry Bulk Carriers</h4>
+                    <p><strong>Count:</strong> 14 vessels</p>
+                    <p><strong>DWT:</strong> 1,289,500</p>
+                    <p><strong>Avg Age:</strong> 11.79 years</p>
+                    <p><strong>Revenue Coverage (Q3):</strong> 59%</p>
+                </div>
+            </div>
+            <div class="insight-box" style="margin-top: 25px;">
+                <h3><i class="fas fa-sync-alt"></i> Fleet Management Strategy</h3>
+                <p><strong>Selling:</strong> 20-year-old Crude Carrier "Jag Lok" and 20-year-old MR Product Tanker "Jag Pooja" (delivery in Q3 FY26)<br>
+                <strong>Buying:</strong> 6-year-old Ultramax Dry Bulk Carrier (delivery by Q4 FY26)<br>
+                <strong>Strategy:</strong> Prudent renewal - selling older vessels while acquiring modern, fuel-efficient ships at attractive prices during the downturn.</p>
+            </div>
+        </div>
+        
+        <!-- Green Flags & Red Flags -->
+        <div class="flag-section">
+            <div class="flag-container">
+                <div class="card green-flag">
+                    <div class="card-header">
+                        <i class="fas fa-flag-checkered"></i>
+                        <h2>Green Flags (Bullish Indicators)</h2>
+                    </div>
+                    <div class="flag-list">
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Net Cash Fortress (₹6,905 Cr)</h4>
+                                <p>Negative net debt provides unparalleled financial flexibility to survive downturn, avoid distress sales, and acquire assets from weaker competitors.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>High Revenue Coverage (57-100%)</h4>
+                                <p>Significant portion of Q3 operating days already contracted, providing earnings visibility and stability in volatile market.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-industry"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Favorable Supply Dynamics</h4>
+                                <p>Historically low orderbook (8-13% of fleet) limits future supply growth. Aging global fleet (20-25% >20 years) represents scrapping potential.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Counter-Cyclical Strategy</h4>
+                                <p>Selling old vessels (20-yr) & buying modern fuel-efficient ones (6-yr Ultramax). Positioned to buy assets cheaply during downturn.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flag-container">
+                <div class="card red-flag">
+                    <div class="card-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h2>Red Flags (Risks & Concerns)</h2>
+                    </div>
+                    <div class="flag-list">
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-chart-line-down"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Cyclical Downturn in Progress</h4>
+                                <p>Revenue down 17% YoY (H1 FY26), confirming industry is off peak. Product tanker rates down 27%, dry bulk rates down 9-15%.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Aging Fleet (15.19 years avg)</h4>
+                                <p>Gas Carriers average 20 years. Higher maintenance costs, lower fuel efficiency, and future mandatory capex for renewal.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Segment-Specific Pressures</h4>
+                                <p>Product tanker fleet growth 4% YoY. LPG orderbook elevated at 28% of fleet. Dry bulk demand weak due to Chinese property slowdown.</p>
+                            </div>
+                        </div>
+                        <div class="flag-item">
+                            <div class="flag-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <div class="flag-content">
+                                <h4>Macro & Geopolitical Risks</h4>
+                                <p>Global trade slowdown, Chinese demand weakness, Red Sea disruptions, and low scrapping rates (0.4-0.6%) delaying supply correction.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Investment Thesis -->
+        <div class="thesis-container">
+            <div class="thesis-header">
+                <h2><i class="fas fa-chess-king"></i> Investment Thesis</h2>
+                <p>"Financial Fortress Positioning for Cyclical Recovery"</p>
+            </div>
+            <div class="thesis-content">
+                <div class="thesis-point">
+                    <h3><i class="fas fa-university"></i> NAV Discount Opportunity</h3>
+                    <p>The current 28% discount to NAV (₹1,086 vs ₹1,484) is justified by cyclical downturn but doesn't fully price GE's superior positioning for the next upswing. This creates a margin of safety with asymmetric upside potential.</p>
+                </div>
+                <div class="thesis-point">
+                    <h3><i class="fas fa-shield-alt"></i> Defensive Powerhouse</h3>
+                    <p>Net cash balance sheet allows GE to survive any downturn duration, avoid distress sales, and potentially acquire assets from weaker competitors at cyclical lows.</p>
+                </div>
+                <div class="thesis-point">
+                    <h3><i class="fas fa-rocket"></i> Explosive Upside Leverage</h3>
+                    <p>When cycle turns, near-zero debt means almost all revenue increase flows directly to pre-tax profit. Modernizing fleet will capture premium rates in recovery.</p>
+                </div>
+                <div class="thesis-point">
+                    <h3><i class="fas fa-history"></i> Historical Pattern</h3>
+                    <p>Strong balance sheet companies bought assets at 2016-2020 trough, generated 300-500% returns in the subsequent 2021-2023 boom. GE is positioned to repeat this.</p>
+                </div>
+            </div>
+            
+            <div class="insight-box">
+                <h3><i class="fas fa-lightbulb"></i> Key Insight: The Market's "Mistake"</h3>
+                <p>The market is pricing GE as a <strong>typical cyclical company</strong> facing downturn pain. It's <strong>undervaluing</strong> GE's unique ability to not just survive but <strong>strategically strengthen itself during the downturn</strong> and deliver disproportionate gains in the recovery. The 28% NAV discount prices the storm, but not the uniquely sturdy ship GE has built to sail through it and sprint ahead when skies clear.</p>
+            </div>
+            
+            <!-- Shipping Cycle Dashboard -->
+            <div style="margin-top: 40px;">
+                <div class="card-header">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h2>Shipping Industry Cycle Dashboard</h2>
+                </div>
+                <div class="metric-grid" style="margin-top: 20px;">
+                    <div class="metric">
+                        <h3>Global Orderbook/Fleet</h3>
+                        <div class="metric-value">8-13%</div>
+                        <div class="metric-change positive">Historically Low</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Aging Fleet (>20 yrs)</h3>
+                        <div class="metric-value">20-25%</div>
+                        <div class="metric-change">Scrapping Potential</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Scrapping Rate</h3>
+                        <div class="metric-value">0.4-0.6%</div>
+                        <div class="metric-change negative">Very Low</div>
+                    </div>
+                    <div class="metric">
+                        <h3>Baltic Dry Index</h3>
+                        <div class="metric-value">-9% to -15%</div>
+                        <div class="metric-change negative">Downturn Signal</div>
+                    </div>
+                </div>
+                <div class="chart-container" style="margin-top: 25px;">
+                    <canvas id="cycleChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-info-circle"></i> <strong>Data Sources:</strong> GE Shipping Q2 FY26 Investor Presentation, Company Financials, Industry Reports</p>
+            <p><i class="fas fa-calendar-alt"></i> <strong>Analysis Date:</strong> December 11, 2025 | <strong>Next Catalyst:</strong> Q3 FY26 Results (Feb 2026)</p>
+            <div class="disclaimer">
+                <p><strong>Disclaimer:</strong> This dashboard presents analytical insights based on publicly available information. It does not constitute investment advice. Shipping is a highly cyclical industry with significant volatility. Investors should conduct their own research and consider their risk tolerance before making investment decisions. Past performance is not indicative of future results.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Debt Reduction Chart
+        const debtCtx = document.getElementById('debtChart').getContext('2d');
+        const debtChart = new Chart(debtCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mar 2022', 'Mar 2023', 'Mar 2024', 'Sep 2025'],
+                datasets: [{
+                    label: 'Gross Debt (₹ Cr)',
+                    data: [4655, 3649, 3048, 1249],
+                    borderColor: '#ff6b35',
+                    backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#ff6b35',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }, {
+                    label: 'Net Debt (₹ Cr)',
+                    data: [1265, -2485, -5207, -6905],
+                    borderColor: '#00e5ff',
+                    backgroundColor: 'rgba(0, 229, 255, 0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#00e5ff',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Aggressive Deleveraging: From Peak Debt to Net Cash',
+                        font: { size: 18, weight: 'bold' },
+                        color: '#ffffff',
+                        padding: { bottom: 20 }
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { size: 13 },
+                            padding: 20,
+                            color: '#e0e0e0'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Amount (₹ Crores)',
+                            color: '#a0aec0',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Valuation Chart
+        const valuationCtx = document.getElementById('valuationChart').getContext('2d');
+        const valuationChart = new Chart(valuationCtx, {
+            type: 'bar',
+            data: {
+                labels: ['GE Shipping', 'Industry Avg', 'S&P 500 Avg'],
+                datasets: [{
+                    label: 'P/E Ratio',
+                    data: [8.69, 12.5, 22.3],
+                    backgroundColor: [
+                        'rgba(0, 229, 255, 0.8)',
+                        'rgba(255, 107, 53, 0.8)',
+                        'rgba(255, 209, 102, 0.8)'
+                    ],
+                    borderColor: [
+                        '#00e5ff',
+                        '#ff6b35',
+                        '#ffd166'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Valuation Comparison: P/E Ratios',
+                        font: { size: 18, weight: 'bold' },
+                        color: '#ffffff',
+                        padding: { bottom: 20 }
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { size: 13 },
+                            padding: 20,
+                            color: '#e0e0e0'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        },
+                        title: {
+                            display: true,
+                            text: 'P/E Ratio',
+                            color: '#a0aec0',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Cycle Chart
+        const cycleCtx = document.getElementById('cycleChart').getContext('2d');
+        const cycleChart = new Chart(cycleCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Crude Tankers', 'Product Tankers', 'Dry Bulk', 'LPG'],
+                datasets: [{
+                    label: 'Orderbook as % of Fleet',
+                    data: [8.1, 14.1, 5.6, 28.0],
+                    backgroundColor: [
+                        'rgba(30, 136, 229, 0.7)',
+                        'rgba(255, 107, 53, 0.7)',
+                        'rgba(78, 205, 196, 0.7)',
+                        'rgba(255, 209, 102, 0.7)'
+                    ],
+                    borderColor: [
+                        '#1e88e5',
+                        '#ff6b35',
+                        '#4ecdc4',
+                        '#ffd166'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Shipping Segments: Orderbook as % of Fleet',
+                        font: { size: 18, weight: 'bold' },
+                        color: '#ffffff',
+                        padding: { bottom: 20 }
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { size: 13 },
+                            padding: 20,
+                            color: '#e0e0e0'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Percentage %',
+                            color: '#a0aec0',
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 12 },
+                            color: '#a0aec0'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Interactive cycle indicators
+        document.querySelectorAll('.cycle-stage').forEach(stage => {
+            stage.addEventListener('click', function() {
+                document.querySelectorAll('.cycle-stage').forEach(s => {
+                    s.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update insight based on selected stage
+                const insightBox = document.querySelector('.insight-box p');
+                const stageName = this.querySelector('h4').textContent;
+                
+                if (stageName === 'PEAK → DOWNTURN') {
+                    insightBox.innerHTML = `Industry is transitioning from <strong>peak to early downturn</strong>. Most peers show negative sales growth (-12% to -189%). GE's fortress balance sheet positions it as a <strong>defensive powerhouse</strong> to weather the downturn and emerge stronger as a consolidator.`;
+                } else if (stageName === 'TROUGH') {
+                    insightBox.innerHTML = `In the trough phase (2016-2020), shipping rates were below operating costs. Companies with strong balance sheets acquired assets at fire-sale prices. GE's current net cash position (₹6,905 Cr) puts it in prime position if we approach another trough.`;
+                } else if (stageName === 'RECOVERY') {
+                    insightBox.innerHTML = `During recovery (2021-2022), freight rates surged 300-500%. Companies with modern fleets and low debt saw explosive profit growth. GE's fleet modernization and net cash position would maximize gains in the next recovery.`;
+                } else if (stageName === 'NEXT TROUGH') {
+                    insightBox.innerHTML = `The next trough timing depends on global economic conditions. With low orderbooks (8-13% of fleet), the next downturn may be less severe. GE's net cash provides survival insurance regardless of trough depth/duration.`;
+                }
+            });
+        });
+        
+        // Animate the discount badge
+        const discountBadge = document.querySelector('.discount-badge');
+        setInterval(() => {
+            discountBadge.style.transform = discountBadge.style.transform === 'rotate(-2deg)' ? 'rotate(2deg)' : 'rotate(-2deg)';
+        }, 2000);
+        
+        // Update current date dynamically
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = today.toLocaleDateString('en-US', options);
+            
+            // Update all date elements
+            document.querySelector('.price-date').textContent = `As on ${dateString}`;
+            document.querySelectorAll('.analysis-date').forEach(el => {
+                el.textContent = dateString;
+            });
+        });
+    </script>
+</body>
+</html>
